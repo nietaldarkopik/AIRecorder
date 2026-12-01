@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+httpx
+numpy
+pillow
+opencv-python-headless
+faster-whisper
+yt-dlp
+ddgs

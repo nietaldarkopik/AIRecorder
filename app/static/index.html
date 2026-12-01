@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Recorder Studio</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside id="nav">
+  <div class="brand"><span class="dot"></span> AI Recorder<small>Studio</small></div>
+  <a data-page="trends" class="active">🔥 Tren & Viral</a>
+  <a data-page="ideas">💡 Ide Konten</a>
+  <a data-page="projects">🎬 Proyek</a>
+  <a data-page="styles">🎨 Gaya Edit</a>
+  <a data-page="settings">⚙️ Pengaturan</a>
+  <div class="nav-sep"></div>
+  <div id="cur-proj" class="cur-proj hidden"></div>
+  <div class="nav-foot" id="jobs-mini"></div>
+</aside>
+
+<main id="main">
+  <!-- TRENDS -->
+  <section id="page-trends" class="page active">
+    <header class="page-h">
+      <div><h1>Tren & Viral</h1><p>Cari topik yang lagi ramai di web & sosmed, pantau kreator, lalu pilih untuk dijadikan ide.</p></div>
+    </header>
+    <div class="toolbar">
+      <div id="src-chips" class="chips"></div>
+      <form id="trend-search" class="inline">
+        <input id="trend-q" placeholder="Cari topik (untuk Google News / YouTube)…">
+        <button class="btn">Cari</button>
+      </form>
+    </div>
+    <div id="creator-bar" class="creator-bar hidden"></div>
+    <div id="trend-err" class="err hidden"></div>
+    <div id="trend-grid" class="grid cards"></div>
+    <div id="select-tray" class="tray hidden">
+      <div><b id="sel-count">0</b> topik dipilih <button class="btn ghost sm" id="sel-clear">kosongkan</button></div>
+      <input id="idea-extra" placeholder="Catatan untuk AI (opsional): mis. target remaja, fokus ekonomi…">
+      <label>Jumlah <select id="idea-n"><option>4</option><option selected>6</option><option>8</option><option>10</option></select></label>
+      <button class="btn primary" id="btn-ideas">✨ Buat Ide</button>
+      <button class="btn ghost" id="btn-ideas-prompt" title="Tanpa API: salin prompt ke ChatGPT/Claude/Gemini lalu tempel jawabannya">📋 Prompt manual</button>
+    </div>
+  </section>
+
+  <!-- IDEAS -->
+  <section id="page-ideas" class="page">
+    <header class="page-h">
+      <div><h1>Ide Konten</h1><p>Hasil AI dari topik yang kamu pilih. Jadikan proyek short atau long video.</p></div>
+      <div><button class="btn ghost" id="btn-idea-import">📥 Tempel JSON ide</button> <button class="btn" id="btn-idea-blank">+ Ide manual</button></div>
+    </header>
+    <div id="ideas-list" class="grid ideas"></div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="page-projects" class="page">
+    <header class="page-h">
+      <div><h1>Proyek</h1><p>Setiap proyek berisi naskah, aset, rekaman, dan hasil render.</p></div>
+      <div><button class="btn primary" id="btn-proj-new">+ Proyek baru</button></div>
+    </header>
+    <div id="proj-list" class="grid projects"></div>
+  </section>
+
+  <!-- PROJECT WORKSPACE -->
+  <section id="page-project" class="page">
+    <header class="page-h">
+      <div class="grow">
+        <input id="p-title" class="title-input" placeholder="Judul proyek">
+        <div class="sub" id="p-meta"></div>
+      </div>
+      <div class="tabs" id="p-tabs">
+        <a data-tab="script" class="active">1. Naskah</a>
+        <a data-tab="assets">2. Aset</a>
+        <a data-tab="record">3. Rekam</a>
+        <a data-tab="render">4. Edit & Render</a>
+      </div>
+    </header>
+
+    <!-- script tab -->
+    <div class="tab active" id="tab-script">
+      <div class="toolbar wrap">
+        <label>Format <select id="s-format"><option value="short">Short (45–60 dtk, 9:16)</option><option value="long">Long (6–9 menit, 16:9)</option></select></label>
+        <label>Gaya <select id="s-style"></select></label>
+        <input id="s-extra" class="grow" placeholder="Catatan untuk AI: sudut pandang, gaya bicara, hal yang wajib disebut…">
+        <button class="btn primary" id="btn-gen-script">✨ Tulis narasi AI</button>
+        <button class="btn ghost" id="btn-script-prompt">📋 Prompt manual</button>
+        <button class="btn ghost" id="btn-script-import">📥 Tempel JSON</button>
+        <button class="btn ghost" id="btn-script-textmode">✏️ Mode teks</button>
+      </div>
+      <div class="idea-box" id="s-idea"></div>
+      <div class="script-stats" id="s-stats"></div>
+      <div class="hook-row">
+        <label>Judul di layar (hook title) <input id="s-hook" placeholder="maks 5 kata"></label>
+      </div>
+      <div id="script-editor"></div>
+      <div id="script-text" class="hidden">
+        <p class="hint">Satu baris = satu kalimat yang dibaca sekali napas. Awali baris dengan <code>##</code> untuk judul bab. Overlay & aset baris yang tidak berubah tetap disimpan.</p>
+        <textarea id="s-text" rows="24"></textarea>
+        <button class="btn primary" id="btn-text-apply">Terapkan</button>
+      </div>
+      <div class="sources" id="s-sources"></div>
+    </div>
+
+    <!-- assets tab -->
+    <div class="tab" id="tab-assets">
+      <div class="asset-tools">
+        <div class="box">
+          <h3>🔎 Cari gambar</h3>
+          <form id="img-search" class="inline"><input id="img-q" placeholder="mis. Gibran wakil presiden"><button class="btn">Cari</button></form>
+          <div id="img-results" class="thumbs"></div>
+        </div>
+        <div class="box">
+          <h3>▶️ Cari video (YouTube)</h3>
+          <form id="vid-search" class="inline"><input id="vid-q" placeholder="mis. berita banjir jakarta"><button class="btn">Cari</button></form>
+          <div id="vid-results" class="vlist"></div>
+        </div>
+        <div class="box">
+          <h3>🔗 Unduh dari URL</h3>
+          <p class="hint">YouTube, TikTok, Instagram, X/Twitter, Facebook, link berita (ambil gambar utama), atau link gambar/video langsung.</p>
+          <form id="url-dl">
+            <input id="url-in" placeholder="https://…">
+            <div class="inline">
+              <select id="url-kind"><option value="auto">Otomatis</option><option value="image">Gambar</option><option value="video">Video</option><option value="audio">Audio/Musik</option></select>
+              <input id="url-start" placeholder="mulai (dtk)" size="8"><input id="url-end" placeholder="akhir (dtk)" size="8">
+              <button class="btn">Unduh</button>
+            </div>
+          </form>
+          <h3>⬆️ Upload file</h3>
+          <input type="file" id="asset-file" multiple accept="image/*,video/*,audio/*">
+          <h3>🤖 Otomatis</h3>
+          <button class="btn" id="btn-auto-assets">Isi gambar otomatis dari kata kunci b-roll</button>
+        </div>
+      </div>
+      <h3>Pustaka aset proyek</h3>
+      <div id="asset-lib" class="grid assets"></div>
+    </div>
+
+    <!-- record tab -->
+    <div class="tab" id="tab-record">
+      <div class="rec-layout">
+        <div class="rec-stage" id="rec-stage">
+          <video id="cam" autoplay muted playsinline></video>
+          <div id="prompter" class="prompter"><div id="prompter-text"></div></div>
+          <div id="countdown" class="countdown hidden">3</div>
+          <div class="rec-badge hidden" id="rec-badge">● REC <span id="rec-time">00:00</span></div>
+          <div class="guides" id="guides"></div>
+        </div>
+        <div class="rec-side">
+          <div class="box">
+            <label>Kamera <select id="cam-sel"></select></label>
+            <label>Mikrofon <select id="mic-sel"></select></label>
+            <label>Resolusi <select id="res-sel"><option value="1080">1080p</option><option value="720">720p</option></select></label>
+            <div class="meter"><div id="mic-level"></div></div>
+            <label class="ck"><input type="checkbox" id="mirror" checked> Cermin preview</label>
+            <label class="ck"><input type="checkbox" id="show-guides"> Garis bantu 9:16</label>
+          </div>
+          <div class="box">
+            <h3>Teleprompter</h3>
+            <label>Ukuran teks <input type="range" id="tp-size" min="22" max="64" value="36"></label>
+            <label>Kecepatan <input type="range" id="tp-speed" min="0" max="120" value="40"> <span id="tp-speed-v"></span></label>
+            <label>Posisi <select id="tp-pos"><option value="top">Atas (dekat kamera)</option><option value="full">Penuh</option><option value="off">Sembunyikan</option></select></label>
+            <p class="hint">Spasi = jeda/lanjut scroll · ↑/↓ geser · R = rekam/stop. <b>Kata tebal</b> = beri penekanan (nanti jadi zoom). Jeda 1 detik antar bab. Salah ucap? Ulangi kalimatnya saja, retake dipotong otomatis.</p>
+          </div>
+          <div class="rec-buttons">
+            <button class="btn rec" id="btn-rec">● Rekam</button>
+            <button class="btn" id="btn-stop" disabled>■ Stop</button>
+          </div>
+          <div id="rec-result" class="box hidden">
+            <video id="rec-play" controls></video>
+            <div class="inline"><button class="btn primary" id="btn-rec-save">💾 Simpan rekaman</button><button class="btn ghost" id="btn-rec-discard">Buang</button></div>
+            <div class="upbar"><div id="up-prog"></div></div>
+          </div>
+          <div class="box">
+            <h3>Atau upload rekaman</h3>
+            <input type="file" id="rec-file" accept="video/*">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- render tab -->
+    <div class="tab" id="tab-render">
+      <div class="render-layout">
+        <div>
+          <div class="box">
+            <h3>Rekaman</h3>
+            <div id="rec-list" class="rec-list"></div>
+          </div>
+          <div class="box">
+            <h3>Gaya edit</h3>
+            <div id="style-pick" class="style-pick"></div>
+          </div>
+          <div class="box">
+            <h3>Opsi</h3>
+            <div class="opts">
+              <label>Rasio <select id="r-aspect"><option value="9:16">9:16 (Shorts/TikTok/Reels)</option><option value="16:9">16:9 (YouTube)</option></select></label>
+              <label class="ck"><input type="checkbox" id="o-captions" checked> Caption otomatis</label>
+              <label class="ck"><input type="checkbox" id="o-sfx" checked> Efek suara</label>
+              <label class="ck"><input type="checkbox" id="o-cut" checked> Potong retake & ucapan di luar naskah</label>
+              <label class="ck"><input type="checkbox" id="o-hook" checked> Judul hook di awal</label>
+              <label>Jeda maksimum <select id="o-pause"><option value="0.3">0.3 dtk (cepat)</option><option value="0.45" selected>0.45 dtk</option><option value="0.7">0.7 dtk (santai)</option></select></label>
+              <label>Musik latar <select id="o-music"><option value="">— tanpa musik —</option></select></label>
+              <label>Volume musik <input type="range" id="o-mvol" min="0.05" max="0.4" step="0.01" value="0.16"></label>
+            </div>
+          </div>
+          <div class="inline">
+            <button class="btn" id="btn-preview">👁️ Preview cepat</button>
+            <button class="btn primary big" id="btn-build">🎬 Render video</button>
+          </div>
+        </div>
+        <div>
+          <div class="box">
+            <h3>Proses</h3>
+            <div id="job-list"></div>
+          </div>
+          <div class="box hidden" id="preview-box">
+            <h3>Preview</h3>
+            <div id="preview-info" class="hint"></div>
+            <div id="preview-imgs" class="preview-imgs"></div>
+          </div>
+          <div class="box">
+            <h3>Hasil render</h3>
+            <div id="outputs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STYLES -->
+  <section id="page-styles" class="page">
+    <header class="page-h"><div><h1>Gaya Edit</h1><p>Template visual siap pakai. Pilih per proyek di tab Edit & Render.</p></div></header>
+    <div id="styles-gallery" class="grid styles"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="page-settings" class="page">
+    <header class="page-h"><div><h1>Pengaturan</h1></div></header>
+    <div class="settings">
+      <div class="box">
+        <h3>AI untuk ide & narasi</h3>
+        <label>Provider <select id="st-provider">
+          <option value="ollama">Ollama (lokal, gratis — lambat & berat di CPU)</option>
+          <option value="openai">OpenAI-compatible (OpenRouter, Gemini, Groq, OpenAI…)</option>
+          <option value="anthropic">Anthropic Claude</option></select></label>
+        <div data-prov="ollama"><label>URL <input id="st-ollama-url"></label><label>Model <input id="st-ollama-model"></label></div>
+        <div data-prov="openai"><label>Base URL <input id="st-openai-base" placeholder="https://openrouter.ai/api/v1"></label>
+          <label>Model <input id="st-openai-model" placeholder="google/gemini-2.5-flash"></label>
+          <label>API key <input id="st-openai-key" type="password" placeholder="(tersimpan, kosongkan jika tidak diubah)"></label>
+          <p class="hint">Gemini gratis: Base URL <code>https://generativelanguage.googleapis.com/v1beta/openai</code>, model <code>gemini-2.5-flash</code>, key dari aistudio.google.com.</p></div>
+        <div data-prov="anthropic"><label>Model <input id="st-anth-model"></label><label>API key <input id="st-anth-key" type="password" placeholder="(tersimpan, kosongkan jika tidak diubah)"></label></div>
+        <div class="inline"><button class="btn primary" id="st-save">Simpan</button><button class="btn ghost" id="st-test">Tes koneksi AI</button><span id="st-test-out" class="hint"></span></div>
+      </div>
+      <div class="box">
+        <h3>Kreator yang diikuti</h3>
+        <div id="st-creators"></div>
+        <form id="st-creator-add" class="inline">
+          <input id="cr-name" placeholder="Nama"><select id="cr-plat"><option>youtube</option><option>tiktok</option><option>instagram</option></select>
+          <input id="cr-handle" placeholder="@handle atau URL"><button class="btn">Tambah</button>
+        </form>
+        <p class="hint">YouTube & TikTok profil publik bisa dibaca langsung. Instagram/Facebook butuh login: isi "cookies browser" di bawah.</p>
+      </div>
+      <div class="box">
+        <h3>Mesin edit</h3>
+        <label>Model transkripsi <select id="st-whisper"><option value="small">small (cepat)</option><option value="medium">medium (akurat)</option><option value="large-v3">large-v3 (paling akurat, lambat)</option></select></label>
+        <label>Thread CPU <select id="st-threads"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+        <label>Cookies browser (IG/FB/TikTok) <select id="st-cookies"><option value="">tidak dipakai</option><option>chrome</option><option>edge</option><option>firefox</option><option>brave</option></select></label>
+        <p class="hint">PC ini cenderung restart saat CPU 100% lama — biarkan thread di 2.</p>
+        <button class="btn primary" id="st-save2">Simpan</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="modal-card"><div id="modal-body"></div><div class="modal-foot" id="modal-foot"></div></div></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
